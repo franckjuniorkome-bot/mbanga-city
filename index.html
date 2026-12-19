@@ -7,6 +7,22 @@
 <meta name="theme-color" content="#126B45">
 <title>MBANGA CITY</title>
 
+  <meta name="theme-color" content="#126B45">
+<title>MBANGA CITY</title>
+
+<link rel="manifest" href="./manifest.json">
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("MBANGA CITY : service worker activé"))
+      .catch(error => console.error("Erreur service worker :", error));
+  });
+}
+</script>
+
+<style>
 <style>
 * {
   box-sizing: border-box;
