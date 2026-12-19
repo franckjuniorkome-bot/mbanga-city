@@ -433,7 +433,51 @@ document.getElementById("refreshSignals")
 
 verifierAdmin().then(()=>{
   if(!dashboard.hidden) chargerSignalements();
-});
+});// ENVOI DES MESSAGES AUX HABITANTS
+
+document.getElementById("envoyerMessage")
+  .addEventListener("click", async () => {
+
+    const titre = document.getElementById("titreMessage").value.trim();
+    const contenu = document.getElementById("contenuMessage").value.trim();
+    const resultat = document.getElementById("resultatMessage");
+    const bouton = document.getElementById("envoyerMessage");
+
+    if (!titre || !contenu) {
+      resultat.textContent = "Veuillez remplir le titre et le contenu.";
+      return;
+    }
+
+    bouton.disabled = true;
+    resultat.textContent = "Enregistrement en cours...";
+
+    const { data: utilisateurData } = await db.auth.getUser();
+
+    if (!utilisateurData.user) {
+      resultat.textContent = "Vous devez être connecté.";
+      bouton.disabled = false;
+      return;
+    }
+
+    const { error } = await db
+      .from("messages_citoyens")
+      .insert({
+        titre: titre,
+        contenu: contenu,
+        admin_id: utilisateurData.user.id
+      });
+
+    bouton.disabled = false;
+
+    if (error) {
+      resultat.textContent = "Erreur : " + error.message;
+    } else {
+      resultat.textContent = "Message enregistré avec succès !";
+      document.getElementById("titreMessage").value = "";
+      document.getElementById("contenuMessage").value = "";
+    }
+  });
+
 </script>
 </body>
 </html>
