@@ -87,7 +87,31 @@ small{color:#65756b}
     Résolus
   </div>
 </div>
+<section class="card">
+  <h2>📢 Message aux habitants</h2>
 
+  <p>Publier un message destiné à tous les habitants de MBANGA CITY.</p>
+
+  <label for="titreMessage">Titre du message</label>
+  <input
+    type="text"
+    id="titreMessage"
+    placeholder="Exemple : Information importante"
+  >
+
+  <label for="contenuMessage">Contenu du message</label>
+  <textarea
+    id="contenuMessage"
+    rows="5"
+    placeholder="Écrivez votre message ici..."
+  ></textarea>
+
+  <button type="button" id="envoyerMessage">
+    Publier le message
+  </button>
+
+  <p id="resultatMessage"></p>
+</section>
 <button id="refreshSignals" class="approve">
 Actualiser les signalements
 </button>
