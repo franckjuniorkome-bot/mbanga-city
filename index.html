@@ -1,0 +1,310 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#126B45">
+<title>MBANGA CITY</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f6f4;
+  color: #18352a;
+  padding-bottom: 75px;
+}
+
+header {
+  background: #126B45;
+  color: white;
+  padding: 24px 18px;
+  border-radius: 0 0 22px 22px;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: 900;
+}
+
+header p {
+  font-size: 13px;
+  margin: 7px 0;
+}
+
+.search {
+  margin-top: 20px;
+  background: white;
+  border-radius: 12px;
+  padding: 13px;
+  display: flex;
+  gap: 8px;
+}
+
+.search input {
+  border: 0;
+  outline: none;
+  width: 100%;
+  font-size: 14px;
+}
+
+main {
+  padding: 18px;
+}
+
+h2 {
+  font-size: 18px;
+  margin-top: 24px;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: #718078;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.card {
+  background: white;
+  border-radius: 15px;
+  padding: 16px 10px;
+  text-align: center;
+  box-shadow: 0 2px 9px #00000009;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+.card .emoji {
+  font-size: 29px;
+}
+
+.card h3 {
+  font-size: 14px;
+  margin: 9px 0 4px;
+}
+
+.card p {
+  font-size: 11px;
+  color: #78857d;
+  margin: 0;
+}
+
+.banner {
+  background: #e2f2e8;
+  border-radius: 15px;
+  padding: 17px;
+  margin-top: 15px;
+}
+
+.banner h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.banner p {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+button,
+.action-link {
+  background: #126B45;
+  color: white;
+  border: 0;
+  padding: 12px 15px;
+  border-radius: 9px;
+  font-weight: bold;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 13px;
+}
+
+.tracking {
+  background: white;
+  border-radius: 15px;
+  padding: 17px;
+  margin-top: 18px;
+  box-shadow: 0 2px 9px #00000009;
+}
+
+.tracking h3 {
+  font-size: 16px;
+  margin-top: 0;
+}
+
+.tracking p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #718078;
+}
+
+.bottom {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  display: flex;
+  justify-content: space-around;
+  padding: 13px 3px;
+  box-shadow: 0 -2px 12px #00000012;
+  z-index: 10;
+}
+
+.bottom a {
+  text-decoration: none;
+  color: #126B45;
+  font-size: 11px;
+  text-align: center;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #849188;
+  font-size: 11px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">🏙️ MBANGA CITY</div>
+
+  <p>Votre ville, vos services, vos opportunités.</p>
+
+  <div class="search">
+    🔎
+    <input
+      id="search"
+      placeholder="Rechercher un commerce ou service..."
+    >
+  </div>
+</header>
+
+<main>
+
+  <a href="commerces.html" class="action-link">
+    Découvrir les commerces de Mbanga
+  </a>
+
+  <h2>Bienvenue à Mbanga !</h2>
+
+  <p class="subtitle">
+    Découvrez les services et les opportunités près de vous.
+  </p>
+
+  <h2 id="services">Nos services</h2>
+
+  <div class="grid">
+
+    <a href="commerces.html" class="card">
+      <div class="emoji">🏪</div>
+      <h3>Commerces</h3>
+      <p>Découvrez les professionnels</p>
+    </a>
+
+    <a href="#" class="card">
+      <div class="emoji">📢</div>
+      <h3>Annonces</h3>
+      <p>Offres et opportunités</p>
+    </a>
+
+    <a href="signalement.html" class="card">
+      <div class="emoji">🚨</div>
+      <h3>Signalements</h3>
+      <p>Faites remonter un problème</p>
+    </a>
+
+    <a href="#" class="card">
+      <div class="emoji">📰</div>
+      <h3>Actualités</h3>
+      <p>La vie de votre ville</p>
+    </a>
+
+    <a href="#" class="card">
+      <div class="emoji">📅</div>
+      <h3>Événements</h3>
+      <p>Découvrez les activités</p>
+    </a>
+
+    <a href="auth.html" class="card">
+      <div class="emoji">👤</div>
+      <h3>Mon compte</h3>
+      <p>Votre espace personnel</p>
+    </a>
+
+  </div>
+
+  <div class="tracking">
+    <h3>📋 Mes signalements</h3>
+
+    <p>
+      Consultez vos déclarations et suivez leur traitement
+      par l'administration de Mbanga.
+    </p>
+
+    <a href="mes-signalements.html" class="action-link">
+      Consulter mes signalements
+    </a>
+  </div>
+
+  <div class="banner">
+    <h3>🤝 Vous êtes commerçant à Mbanga ?</h3>
+
+    <p>
+      Présentez votre activité et gagnez en visibilité
+      auprès des habitants.
+    </p>
+
+    <a href="demande-commerce.html" class="action-link">
+      Référencer mon commerce
+    </a>
+  </div>
+
+  <h2>MBANGA CITY en action</h2>
+
+  <p class="subtitle">
+    Une plateforme au service du développement local.
+  </p>
+
+</main>
+
+<footer>
+  MBANGA CITY — Consommons local, développons Mbanga.
+</footer>
+
+<nav class="bottom">
+
+  <a href="index.html">
+    🏠<br>Accueil
+  </a>
+
+  <a href="commerces.html">
+    🏪<br>Commerces
+  </a>
+
+  <a href="#services">
+    📢<br>Services
+  </a>
+
+  <a href="auth.html">
+    👤<br>Compte
+  </a>
+
+</nav>
+
+</body>
+</html>
+

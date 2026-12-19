@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Commerces - MBANGA CITY</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6f4;color:#18352a}
+header{background:#087443;color:white;padding:22px 16px}
+header h1{margin:0;font-size:25px}
+header p{margin-bottom:10px;font-size:14px}
+header a{color:white}
+main{padding:16px;max-width:850px;margin:auto}
+h2{font-size:21px}
+.search{width:100%;padding:14px;border:1px solid #ccc;border-radius:10px;font-size:15px;margin-bottom:15px}
+.categories{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.categories button{border:0;background:#dcebe2;color:#145b39;padding:10px 13px;border-radius:20px;font-weight:bold}
+.categories button.active{background:#087443;color:white}
+.commerce{background:white;border-radius:12px;padding:16px;margin-bottom:13px;box-shadow:0 2px 7px #00000010}
+.commerce h3{margin:0 0 8px;color:#087443}
+.commerce p{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.contact{display:inline-block;background:#087443;color:white;padding:10px 14px;border-radius:7px;text-decoration:none;font-weight:bold}
+#message{background:white;padding:14px;border-radius:9px;margin-bottom:15px}
+footer{text-align:center;padding:20px;color:#68766e;font-size:12px}
+</style>
+</head>
+
+<body>
+<header>
+<h1>MBANGA CITY</h1>
+<p>Annuaire des commerces de Mbanga</p>
+<a href="index.html">← Retour à l'accueil</a>
+</header>
+
+<main>
+<h2>Découvrir les commerces</h2>
+
+<input type="text" id="search" class="search"
+placeholder="Rechercher un commerce...">
+
+<div class="categories">
+<button class="active" data-category="Tous">Tous</button>
+<button data-category="Alimentation">Alimentation</button>
+<button data-category="Restauration">Restauration</button>
+<button data-category="Services">Services</button>
+<button data-category="Mode">Mode</button>
+<button data-category="Habillement">Habillement</button>
+</div>
+
+<div id="message">Chargement des commerces...</div>
+<div id="commerce-list"></div>
+
+<p id="empty" hidden>
+Aucun commerce ne correspond à votre recherche.
+</p>
+</main>
+
+<footer>
+MBANGA CITY — Consommons local, développons Mbanga.
+</footer>
+
+<script>
+const SUPABASE_URL="https://awmvngmidilojlssgmvy.supabase.co";
+const SUPABASE_KEY="sb_publishable_774jVOzIATTbUVjwK6h-Lg_-8nnv9zv";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const search=document.getElementById("search");
+const container=document.getElementById("commerce-list");
+const empty=document.getElementById("empty");
+const message=document.getElementById("message");
+const buttons=document.querySelectorAll(".categories button");
+
+let commerces=[];
+let selectedCategory="Tous";
+
+function afficherCommerces(){
+  const query=search.value.toLowerCase().trim();
+
+  const filtered=commerces.filter(c=>{
+    const text=[
+      c.nom,c.categorie,c.quartier,c.description,c.telephone
+    ].join(" ").toLowerCase();
+
+    const categoryMatch=
+      selectedCategory==="Tous" ||
+      c.categorie.toLowerCase()===selectedCategory.toLowerCase();
+
+    return text.includes(query)&&categoryMatch;
+  });
+
+  container.innerHTML="";
+
+  filtered.forEach(c=>{
+    const card=document.createElement("article");
+    card.className="commerce";
+
+    const title=document.createElement("h3");
+    title.textContent=c.nom;
+
+    const details=document.createElement("p");
+    details.textContent=
+      "Catégorie : "+c.categorie+
+      "\nQuartier : "+c.quartier+
+      "\nDescription : "+(c.description||"Non précisée");
+    details.style.whiteSpace="pre-line";
+
+    card.append(title,details);
+
+    if(c.telephone){
+      const phone=document.createElement("a");
+      phone.className="contact";
+      phone.href="tel:"+c.telephone;
+      phone.textContent="Appeler le commerce";
+      card.append(phone);
+    }
+
+    container.append(card);
+  });
+
+  empty.hidden=filtered.length!==0;
+}
+
+async function chargerCommerces(){
+  message.textContent="Chargement des commerces...";
+
+  const {data,error}=await db
+    .from("commerces")
+    .select("id,nom,categorie,telephone,quartier,description")
+    .eq("statut","approuve")
+    .order("nom",{ascending:true});
+
+  if(error){
+    message.textContent="Erreur de chargement : "+error.message;
+    return;
+  }
+
+  commerces=data||[];
+  message.textContent=commerces.length+
+    " commerce(s) disponible(s) à Mbanga.";
+
+  afficherCommerces();
+}
+
+search.addEventListener("input",afficherCommerces);
+
+buttons.forEach(button=>{
+  button.addEventListener("click",()=>{
+    buttons.forEach(b=>b.classList.remove("active"));
+    button.classList.add("active");
+    selectedCategory=button.dataset.category;
+    afficherCommerces();
+  });
+});
+
+chargerCommerces();
+</script>
+</body>
+</html>

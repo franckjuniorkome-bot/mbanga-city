@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inscription commerçant - MBANGA CITY</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f6f4;
+  color: #18352a;
+}
+
+header {
+  background: #087443;
+  color: white;
+  padding: 22px 16px;
+}
+
+header h1 { margin: 0 0 8px; }
+
+header a {
+  color: white;
+  text-decoration: none;
+}
+
+main { padding: 18px; }
+
+.intro {
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+form {
+  background: white;
+  padding: 18px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #00000010;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 15px 0 7px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccd5ce;
+  border-radius: 8px;
+  font-size: 15px;
+  background: white;
+}
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 20px;
+  border: 0;
+  border-radius: 9px;
+  background: #087443;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.notice {
+  background: #e5f2e9;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#result {
+  display: none;
+  margin-top: 16px;
+  padding: 15px;
+  border-radius: 8px;
+  background: #e5f2e9;
+  line-height: 1.5;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #68766e;
+  font-size: 12px;
+}
+</style>
+</head>
+
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Référencement commercial - MBANGA CITY</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #f0f4f2;
+  color: #173c2b;
+}
+.container {
+  max-width: 480px;
+  margin: 20px auto;
+  padding: 24px;
+  background: white;
+  border-radius: 14px;
+}
+h1 { text-align: center; color: #087443; }
+p { text-align: center; color: #555; }
+label {
+  display: block;
+  margin-top: 15px;
+  font-weight: bold;
+}
+input, select, textarea {
+  width: 100%;
+  padding: 13px;
+  margin-top: 7px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
+}
+textarea { min-height: 100px; }
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 8px;
+  background: #087443;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+}
+#message {
+  margin-top: 18px;
+  text-align: center;
+  line-height: 1.5;
+}
+a { color: #087443; }
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h1>MBANGA CITY</h1>
+  <p>Référencez votre commerce dans notre annuaire local.</p>
+
+  <form id="commerceForm">
+
+    <label>Nom du commerce</label>
+    <input id="nom" required placeholder="Ex : Boutique Chez Paul">
+
+    <label>Nom du responsable</label>
+    <input id="responsable" required placeholder="Votre nom complet">
+
+    <label>Téléphone</label>
+    <input id="telephone" type="tel" required placeholder="Votre numéro">
+
+    <label>Catégorie d'activité</label>
+    <select id="categorie" required>
+      <option value="">Choisir une catégorie</option>
+      <option>Alimentation</option>
+      <option>Restaurant</option>
+      <option>Habillement</option>
+      <option>Coiffure et beauté</option>
+      <option>Transport</option>
+      <option>Santé</option>
+      <option>Éducation</option>
+      <option>Artisanat</option>
+      <option>Services</option>
+      <option>Autre</option>
+    </select>
+
+    <label>Quartier</label>
+    <input id="quartier" required placeholder="Ex : Mbanga Centre">
+
+    <label>Description</label>
+    <textarea id="description" placeholder="Présentez votre activité"></textarea>
+
+    <button type="submit">Envoyer ma demande</button>
+  </form>
+
+  <div id="message"></div>
+  <p><a href="index.html">Retour à l'accueil</a></p>
+</div>
+
+<script>
+const SUPABASE_URL =
+  "https://awmvngmidilojlssgmvy.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_774jVOzIATTbUVjwK6h-Lg_-8nnv9zv";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const form = document.getElementById("commerceForm");
+const message = document.getElementById("message");
+
+form.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  message.textContent = "Envoi de votre demande...";
+
+  const { data: sessionData, error: sessionError } =
+    await db.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+    message.textContent =
+      "Vous devez d'abord vous connecter à MBANGA CITY.";
+    return;
+  }
+
+  const utilisateur = sessionData.session.user;
+
+  const demande = {
+    user_id: utilisateur.id,
+    nom_commerce: document.getElementById("nom").value.trim(),
+    nom_responsable: document.getElementById("responsable").value.trim(),
+    telephone: document.getElementById("telephone").value.trim(),
+    categorie: document.getElementById("categorie").value,
+    quartier: document.getElementById("quartier").value.trim(),
+    description: document.getElementById("description").value.trim(),
+    statut: "en_attente"
+  };
+
+  const { error } = await db
+    .from("demandes_commerces")
+    .insert([demande]);
+
+  if (error) {
+    message.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  message.textContent =
+    "Demande envoyée avec succès ! Elle sera examinée par l'administration.";
+
+  form.reset();
+});
+</script>
+</body>
+</html>

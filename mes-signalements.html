@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b65">
+<title>Mes signalements - MBANGA CITY</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f5f8;
+  margin: 0;
+  padding: 20px;
+}
+
+header {
+  background: #123b65;
+  color: white;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+h1 { margin: 0; }
+
+main {
+  background: white;
+  padding: 18px;
+  margin-top: 20px;
+  border-radius: 10px;
+}
+
+.card {
+  border: 1px solid #ddd;
+  padding: 15px;
+  margin: 15px 0;
+  border-radius: 8px;
+}
+
+.status {
+  font-weight: bold;
+  color: #123b65;
+}
+
+.notification {
+  padding: 12px;
+  margin-top: 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  background: #e8f1ff;
+  color: #123b65;
+  border-left: 5px solid #2674c8;
+}
+
+.notification.resolu {
+  background: #e5f7eb;
+  color: #176b35;
+  border-color: #24964b;
+}
+
+.notification.rejete {
+  background: #fdeaea;
+  color: #a52222;
+  border-color: #d83232;
+}
+
+.notification.en_attente {
+  background: #fff5df;
+  color: #805600;
+  border-color: #e5a000;
+}
+
+.notification.en_cours {
+  background: #e8f1ff;
+  color: #123b65;
+  border-color: #2674c8;
+}
+
+button {
+  padding: 12px;
+  background: #123b65;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  margin-top: 12px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>MBANGA CITY</h1>
+<p>Suivi de mes signalements</p>
+</header>
+
+<main>
+
+<a href="index.html">← Retour à l'accueil</a>
+
+<h2>Mes signalements</h2>
+
+<p id="message">Chargement de vos signalements...</p>
+
+<div id="liste"></div>
+
+<button onclick="chargerSignalements()">
+Actualiser mes signalements
+</button>
+
+</main>
+
+<script>
+const SUPABASE_URL =
+"https://awmvngmidilojlssgmvy.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_774jVOzIATTbUVjwK6h-Lg_-8nnv9zv";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function chargerSignalements() {
+
+  const message = document.getElementById("message");
+  const liste = document.getElementById("liste");
+
+  message.textContent = "Chargement...";
+  liste.innerHTML = "";
+
+  try {
+
+    const { data: sessionData, error: sessionError } =
+      await db.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    const session = sessionData.session;
+
+    if (!session) {
+      message.textContent =
+        "Connectez-vous pour consulter vos signalements.";
+      return;
+    }
+
+    const { data, error } = await db
+      .from("signalements")
+      .select("*")
+      .eq("user_id", session.user.id)
+      .order("date_signalement", { ascending: false });
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      message.textContent =
+        "Vous n'avez encore envoyé aucun signalement.";
+      return;
+    }
+
+    message.textContent =
+      data.length + " signalement(s) retrouvé(s).";
+
+    data.forEach(s => {
+
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const titre = document.createElement("h3");
+      titre.textContent = s.categorie || "Signalement";
+
+      const quartier = document.createElement("p");
+      quartier.textContent =
+        "Quartier : " + (s.quartier || "Non précisé");
+
+      const description = document.createElement("p");
+      description.textContent =
+        s.description || "Aucune description.";
+
+      const statut = document.createElement("p");
+      statut.className = "status";
+
+      const statuts = {
+        en_attente: "En attente",
+        en_cours: "En cours de traitement",
+        resolu: "Résolu",
+        rejete: "Rejeté"
+      };
+
+      statut.textContent =
+        "État du signalement : " +
+        (statuts[s.statut] || s.statut);
+
+      // Notification automatique selon le statut
+      const notification = document.createElement("div");
+      notification.className = "notification";
+
+      const messages = {
+        en_attente:
+          "⏳ Votre signalement a bien été reçu. L'administration de Mbanga en a été informée.",
+
+        en_cours:
+          "🔄 Bonne nouvelle ! L'administration traite actuellement votre signalement.",
+
+        resolu:
+          "✅ Votre signalement a été traité. Merci pour votre contribution à l'amélioration de Mbanga.",
+
+        rejete:
+          "⚠️ Votre signalement n'a pas été retenu. Veuillez vous rapprocher de l'administration pour obtenir davantage d'informations."
+      };
+
+      notification.textContent =
+        messages[s.statut] ||
+        "Votre signalement est enregistré.";
+
+      notification.classList.add(s.statut);
+
+      const date = document.createElement("small");
+      date.textContent =
+        "Date : " +
+        new Date(s.date_signalement).toLocaleString("fr-FR");
+
+      card.append(
+        titre,
+        quartier,
+        description,
+        statut,
+        notification,
+        date
+      );
+
+      liste.appendChild(card);
+
+    });
+
+  } catch (error) {
+
+    message.textContent =
+      "Erreur de chargement : " + error.message;
+
+  }
+}
+
+chargerSignalements();
+</script>
+
+</body>
+</html>
+

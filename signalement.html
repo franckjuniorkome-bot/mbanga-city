@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signaler un problème - MBANGA CITY</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5f3;color:#18352a}
+header{background:#075c39;color:white;padding:20px 16px}
+header h1{margin:0 0 8px}
+header a{color:white}
+main{max-width:650px;margin:auto;padding:18px}
+form,.info{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 6px #00000010}
+label{display:block;font-weight:bold;margin-top:15px}
+input,select,textarea{width:100%;padding:12px;margin-top:7px;border:1px solid #ccd5cf;border-radius:7px;font-size:15px}
+textarea{min-height:120px;resize:vertical}
+button{width:100%;background:#087443;color:white;border:0;padding:14px;border-radius:8px;font-size:16px;font-weight:bold;margin-top:20px}
+#message{padding:12px;background:white;border-radius:8px;margin-bottom:15px;line-height:1.5}
+.info{margin-bottom:15px;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+<h1>MBANGA CITY</h1>
+<p>Services aux populations</p>
+<a href="index.html">← Retour à l'accueil</a>
+</header>
+
+<main>
+<h2>Signaler un problème</h2>
+
+<div class="info">
+Vous rencontrez un problème dans votre quartier ?
+Transmettez votre signalement à l'administration de MBANGA CITY.
+</div>
+
+<div id="message">Vérification de votre connexion...</div>
+
+<form id="formulaire" hidden>
+<label for="nom">Nom complet</label>
+<input id="nom" type="text" required placeholder="Votre nom complet">
+
+<label for="telephone">Numéro de téléphone</label>
+<input id="telephone" type="tel" placeholder="Ex : 687025566">
+
+<label for="categorie">Catégorie du problème</label>
+<select id="categorie" required>
+<option value="">Choisir une catégorie</option>
+<option>Voirie et routes</option>
+<option>Éclairage public</option>
+<option>Insalubrité et déchets</option>
+<option>Eau et assainissement</option>
+<option>Sécurité</option>
+<option>Environnement</option>
+<option>Autre</option>
+</select>
+
+<label for="quartier">Quartier concerné</label>
+<input id="quartier" type="text" required placeholder="Ex : Mbanga centre">
+
+<label for="description">Description du problème</label>
+<textarea id="description" required placeholder="Décrivez clairement le problème rencontré..."></textarea>
+
+<button type="submit" id="envoyer">Envoyer mon signalement</button>
+</form>
+</main>
+
+<script>
+const SUPABASE_URL="https://awmvngmidilojlssgmvy.supabase.co";
+const SUPABASE_KEY="sb_publishable_774jVOzIATTbUVjwK6h-Lg_-8nnv9zv";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const message=document.getElementById("message");
+const formulaire=document.getElementById("formulaire");
+const bouton=document.getElementById("envoyer");
+
+async function verifierConnexion(){
+  const {data:{session},error}=await db.auth.getSession();
+
+  if(error || !session){
+    message.textContent="Connectez-vous à MBANGA CITY avant d'envoyer un signalement.";
+    return;
+  }
+
+  formulaire.hidden=false;
+  message.textContent="Vous êtes connecté. Vous pouvez remplir le formulaire.";
+  
+  document.getElementById("nom").value=
+    session.user.user_metadata?.full_name||"";
+  document.getElementById("telephone").value=
+    session.user.user_metadata?.phone||"";
+}
+
+formulaire.addEventListener("submit",async(e)=>{
+  e.preventDefault();
+
+  const {data:{session}}=await db.auth.getSession();
+
+  if(!session){
+    message.textContent="Votre session a expiré. Reconnectez-vous.";
+    return;
+  }
+
+  bouton.disabled=true;
+  bouton.textContent="Envoi en cours...";
+
+  const {error}=await db.from("signalements").insert({
+    user_id:session.user.id,
+    nom_signaleur:document.getElementById("nom").value.trim(),
+    telephone:document.getElementById("telephone").value.trim(),
+    categorie:document.getElementById("categorie").value,
+    quartier:document.getElementById("quartier").value.trim(),
+    description:document.getElementById("description").value.trim(),
+    statut:"en_attente"
+  });
+
+  bouton.disabled=false;
+  bouton.textContent="Envoyer mon signalement";
+
+  if(error){
+    message.textContent="Erreur d'envoi : "+error.message;
+    return;
+  }
+
+  message.textContent="Signalement envoyé avec succès ! L'administration pourra le consulter.";
+  formulaire.reset();
+});
+
+verifierConnexion();
+</script>
+</body>
+</html>

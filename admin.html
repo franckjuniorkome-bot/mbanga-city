@@ -1,0 +1,415 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administration - MBANGA CITY</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5f3;color:#18352a}
+header{background:#075c39;color:white;padding:20px 16px}
+header h1{margin:0 0 8px}
+header a{color:white}
+main{padding:16px;max-width:850px;margin:auto}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat,.request,.empty,.user{background:white;padding:15px;border-radius:10px;margin-bottom:12px;box-shadow:0 2px 6px #00000010}
+.stat strong{display:block;font-size:25px;color:#087443}
+.request h3,.user h3{color:#087443;margin-top:0}
+.request p,.user p{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.status{font-weight:bold;font-size:13px}
+button{border:0;padding:11px;border-radius:7px;margin:4px 3px 4px 0;color:white;font-weight:bold}
+.approve{background:#087443}
+.reject{background:#bd3737}
+.logout{background:#444}
+#message{padding:12px;background:white;border-radius:8px;margin-bottom:15px}
+small{color:#65756b}
+.section{margin-top:28px}
+.user-count{font-weight:bold;color:#087443}
+</style>
+</head>
+
+<body>
+<header>
+<h1>MBANGA CITY</h1>
+<p>Centre de pilotage administratif</p>
+<a href="index.html">← Retour à l'accueil</a>
+</header>
+
+<main>
+<h2>Tableau de bord</h2>
+<div id="message">Vérification de votre compte...</div>
+<button id="logout" class="logout" hidden>Déconnexion</button>
+
+<section id="dashboard" hidden>
+
+<div class="stats">
+<div class="stat"><strong id="total">0</strong>Demandes reçues</div>
+<div class="stat"><strong id="pending">0</strong>En attente</div>
+<div class="stat"><strong id="approved">0</strong>Acceptées</div>
+<div class="stat"><strong id="rejected">0</strong>Refusées</div>
+</div>
+
+<section class="section">
+<h2>Demandes de référencement</h2>
+<button id="refresh" class="approve">Actualiser les demandes</button>
+<div id="requests"></div>
+</section>
+
+<section class="section">
+<h2>Gestion des utilisateurs</h2>
+<p>Comptes enregistrés sur MBANGA CITY :</p>
+<p class="user-count">Utilisateurs : <span id="userTotal">0</span></p>
+<button id="refreshUsers" class="approve">Actualiser les utilisateurs</button>
+<div id="users">Chargement des utilisateurs...</div>
+</section>
+
+<section class="section">
+<h2>Gestion des signalements</h2>
+
+<div class="stats">
+  <div class="stat">
+    <strong id="signalTotal">0</strong>
+    Signalements reçus
+  </div>
+  <div class="stat">
+    <strong id="signalPending">0</strong>
+    En attente
+  </div>
+  <div class="stat">
+    <strong id="signalProgress">0</strong>
+    En cours
+  </div>
+  <div class="stat">
+    <strong id="signalResolved">0</strong>
+    Résolus
+  </div>
+</div>
+
+<button id="refreshSignals" class="approve">
+Actualiser les signalements
+</button>
+
+<div id="signals">Chargement des signalements...</div>
+</section>
+
+</section>
+</main>
+
+<script>
+const SUPABASE_URL="https://awmvngmidilojlssgmvy.supabase.co";
+const SUPABASE_KEY="sb_publishable_774jVOzIATTbUVjwK6h-Lg_-8nnv9zv";
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const message=document.getElementById("message");
+const dashboard=document.getElementById("dashboard");
+const container=document.getElementById("requests");
+const usersContainer=document.getElementById("users");
+
+function afficherMessage(texte){
+  message.textContent=texte;
+}
+
+async function verifierAdmin(){
+  const {data:{session},error}=await db.auth.getSession();
+
+  if(error || !session){
+    afficherMessage("Connecte-toi d'abord à MBANGA CITY.");
+    return;
+  }
+
+  const {data:profil,error:erreurProfil}=await db
+    .from("profiles")
+    .select("role")
+    .eq("id",session.user.id)
+    .single();
+
+  if(erreurProfil || !profil || profil.role!=="admin"){
+    afficherMessage("Accès refusé : compte administrateur requis.");
+    return;
+  }
+
+  afficherMessage("Bienvenue dans le centre de pilotage.");
+  dashboard.hidden=false;
+  document.getElementById("logout").hidden=false;
+
+  await chargerDemandes();
+  await chargerUtilisateurs();
+}
+
+async function chargerDemandes(){
+  container.textContent="Chargement des demandes...";
+
+  const {data,error}=await db
+    .from("demandes_commerces")
+    .select("*")
+    .order("date_demande",{ascending:false});
+
+  if(error){
+    container.textContent="Erreur de chargement : "+error.message;
+    return;
+  }
+
+  const demandes=data||[];
+
+  document.getElementById("total").textContent=demandes.length;
+  document.getElementById("pending").textContent=demandes.filter(d=>d.statut==="en_attente").length;
+  document.getElementById("approved").textContent=demandes.filter(d=>d.statut==="acceptee").length;
+  document.getElementById("rejected").textContent=demandes.filter(d=>d.statut==="refusee").length;
+
+  container.innerHTML="";
+
+  if(demandes.length===0){
+    container.textContent="Aucune demande enregistrée.";
+    return;
+  }
+
+  demandes.forEach(d=>{
+    const card=document.createElement("article");
+    card.className="request";
+
+    const title=document.createElement("h3");
+    title.textContent=d.nom_commerce;
+
+    const details=document.createElement("p");
+    details.textContent=
+      "Responsable : "+d.nom_responsable+
+      "\nTéléphone : "+d.telephone+
+      "\nCatégorie : "+d.categorie+
+      "\nQuartier : "+d.quartier+
+      "\nDescription : "+(d.description||"Non précisée");
+    details.style.whiteSpace="pre-line";
+
+    const status=document.createElement("p");
+    status.className="status";
+    status.textContent="Statut : "+d.statut;
+
+    const date=document.createElement("small");
+    date.textContent="Date : "+new Date(d.date_demande).toLocaleString("fr-FR");
+
+    card.append(title,details,status,date);
+
+    if(d.statut==="en_attente"){
+      const accept=document.createElement("button");
+      accept.className="approve";
+      accept.textContent="Accepter et publier";
+      accept.onclick=()=>traiterDemande(d.id,"acceptee");
+
+      const refuse=document.createElement("button");
+      refuse.className="reject";
+      refuse.textContent="Refuser";
+      refuse.onclick=()=>traiterDemande(d.id,"refusee");
+
+      card.append(accept,refuse);
+    }
+
+    container.appendChild(card);
+  });
+}
+
+async function traiterDemande(id,decision){
+  const confirmation=decision==="acceptee"
+    ?"Confirmer la publication de ce commerce ?"
+    :"Confirmer le refus de cette demande ?";
+
+  if(!confirm(confirmation))return;
+
+  afficherMessage("Traitement en cours...");
+
+  const {error}=await db.rpc("traiter_demande_commerce",{
+    p_request_id:id,
+    p_decision:decision
+  });
+
+  if(error){
+    afficherMessage("Erreur : "+error.message);
+    return;
+  }
+
+  afficherMessage(decision==="acceptee"
+    ?"Commerce accepté et publié."
+    :"Demande refusée.");
+
+  await chargerDemandes();
+}
+
+async function chargerUtilisateurs(){
+  usersContainer.textContent="Chargement des utilisateurs...";
+
+  const {data,error}=await db
+    .from("profiles")
+    .select("id,full_name,phone,role,created_at")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    usersContainer.textContent="Erreur de chargement : "+error.message;
+    return;
+  }
+
+  const utilisateurs=data||[];
+
+  document.getElementById("userTotal").textContent=utilisateurs.length;
+  usersContainer.innerHTML="";
+
+  if(utilisateurs.length===0){
+    usersContainer.textContent="Aucun utilisateur enregistré.";
+    return;
+  }
+
+  utilisateurs.forEach(u=>{
+    const card=document.createElement("article");
+    card.className="user";
+
+    const nom=document.createElement("h3");
+    nom.textContent=u.full_name||"Nom non renseigné";
+
+    const telephone=document.createElement("p");
+    telephone.textContent="Téléphone : "+(u.phone||"Non renseigné");
+
+    const role=document.createElement("p");
+    const roles={
+      resident:"Résident",
+      merchant:"Commerçant",
+      admin:"Administrateur"
+    };
+    role.textContent="Profil : "+(roles[u.role]||u.role||"Non défini");
+
+    const date=document.createElement("small");
+    date.textContent="Inscription : "+
+      (u.created_at
+        ?new Date(u.created_at).toLocaleDateString("fr-FR")
+        :"Date inconnue");
+
+    card.append(nom,telephone,role,date);
+    usersContainer.appendChild(card);
+  });
+}
+
+document.getElementById("refresh").addEventListener("click",chargerDemandes);
+document.getElementById("refreshUsers").addEventListener("click",chargerUtilisateurs);
+
+document.getElementById("logout").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  window.location.href="auth.html";
+});
+
+async function chargerSignalements(){
+  const zone=document.getElementById("signals");
+  zone.textContent="Chargement des signalements...";
+
+  const {data,error}=await db
+    .from("signalements")
+    .select("*")
+    .order("date_signalement",{ascending:false});
+
+  if(error){
+    zone.textContent="Erreur : "+error.message;
+    return;
+  }
+
+  const liste=data||[];
+
+  document.getElementById("signalTotal").textContent=liste.length;
+  document.getElementById("signalPending").textContent=
+    liste.filter(s=>s.statut==="en_attente").length;
+  document.getElementById("signalProgress").textContent=
+    liste.filter(s=>s.statut==="en_cours").length;
+  document.getElementById("signalResolved").textContent=
+    liste.filter(s=>s.statut==="resolu").length;
+
+  zone.innerHTML="";
+
+  if(liste.length===0){
+    zone.textContent="Aucun signalement enregistré.";
+    return;
+  }
+
+  liste.forEach(s=>{
+    const card=document.createElement("article");
+    card.className="request";
+
+    const titre=document.createElement("h3");
+    titre.textContent=s.categorie;
+
+    const details=document.createElement("p");
+    details.textContent=
+      "Habitant : "+s.nom_signaleur+
+      "\nTéléphone : "+(s.telephone||"Non renseigné")+
+      "\nQuartier : "+s.quartier+
+      "\nDescription : "+s.description;
+    details.style.whiteSpace="pre-line";
+
+    const statut=document.createElement("p");
+    statut.className="status";
+    statut.textContent="Statut : "+s.statut;
+
+    const date=document.createElement("small");
+    date.textContent="Date : "+
+      new Date(s.date_signalement).toLocaleString("fr-FR");
+
+    card.append(titre,details,statut,date);
+
+    const choix=document.createElement("select");
+    choix.style.width="100%";
+    choix.style.padding="10px";
+    choix.style.marginTop="12px";
+
+    const options=[
+      ["en_attente","En attente"],
+      ["en_cours","En cours"],
+      ["resolu","Résolu"],
+      ["rejete","Rejeté"]
+    ];
+
+    options.forEach(([valeur,libelle])=>{
+      const option=document.createElement("option");
+      option.value=valeur;
+      option.textContent=libelle;
+      choix.appendChild(option);
+    });
+
+    choix.value=s.statut;
+
+    const bouton=document.createElement("button");
+    bouton.className="approve";
+    bouton.textContent="Enregistrer le statut";
+    bouton.onclick=()=>modifierSignalement(s.id,choix.value);
+
+    card.append(choix,bouton);
+    zone.appendChild(card);
+  });
+}
+
+async function modifierSignalement(id,statut){
+  if(!confirm("Confirmer ce changement de statut ?"))return;
+
+  afficherMessage("Modification en cours...");
+
+  const {error}=await db.rpc("traiter_signalement",{
+    p_signalement_id:id,
+    p_nouveau_statut:statut
+  });
+
+  if(error){
+    afficherMessage("Erreur de modification : "+error.message);
+    return;
+  }
+
+  afficherMessage("Statut du signalement enregistré avec succès.");
+
+  await chargerSignalements();
+}
+
+
+document.getElementById("refreshSignals")
+  .addEventListener("click",chargerSignalements);
+
+verifierAdmin().then(()=>{
+  if(!dashboard.hidden) chargerSignalements();
+});
+</script>
+</body>
+</html>

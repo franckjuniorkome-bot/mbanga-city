@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion - MBANGA CITY</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #f0f4f2;
+      color: #173c2b;
+    }
+    .container {
+      max-width: 430px;
+      margin: 35px auto;
+      padding: 25px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 18px #0001;
+    }
+    h1 { text-align: center; color: #087443; }
+    p { text-align: center; color: #555; }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    input {
+      width: 100%;
+      padding: 13px;
+      margin-top: 7px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 18px;
+      border: 0;
+      border-radius: 8px;
+      background: #087443;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .secondary { background: #244d38; }
+    #message {
+      margin-top: 18px;
+      text-align: center;
+      line-height: 1.5;
+    }
+    a { color: #087443; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>MBANGA CITY</h1>
+  <p>Bienvenue dans votre ville connectée.</p>
+
+  <h3>Créer un compte</h3>
+
+  <label>Nom et prénom</label>
+  <input id="nom" type="text" placeholder="Votre nom complet">
+
+  <label>Téléphone</label>
+  <input id="telephone" type="tel" placeholder="Votre numéro">
+
+  <label>Adresse e-mail</label>
+  <input id="email" type="email" placeholder="Votre e-mail">
+
+  <label>Mot de passe</label>
+  <input id="password" type="password"
+         placeholder="Au moins 6 caractères">
+
+  <button onclick="inscription()">Créer mon compte</button>
+
+  <hr style="margin-top:25px">
+
+  <h3>Déjà inscrit ? Connexion</h3>
+
+  <label>Adresse e-mail</label>
+  <input id="loginEmail" type="email" placeholder="Votre e-mail">
+
+  <label>Mot de passe</label>
+  <input id="loginPassword" type="password"
+         placeholder="Votre mot de passe">
+
+  <button class="secondary" onclick="connexion()">
+    Se connecter
+  </button>
+
+  <button class="secondary" onclick="deconnexion()">
+    Se déconnecter
+  </button>
+
+  <div id="message"></div>
+</div>
+
+<script>
+const SUPABASE_URL =
+  "https://awmvngmidilojlssgmvy.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_774jVOzIATTbUVjwK6h-Lg_-8nnv9zv";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+function afficher(texte) {
+  document.getElementById("message").textContent = texte;
+}
+
+async function inscription() {
+  const nom = document.getElementById("nom").value.trim();
+  const telephone = document.getElementById("telephone").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!nom || !telephone || !email || !password) {
+    afficher("Veuillez remplir tous les champs.");
+    return;
+  }
+
+  if (password.length < 6) {
+    afficher("Le mot de passe doit contenir au moins 6 caractères.");
+    return;
+  }
+
+  afficher("Création du compte en cours...");
+
+  const { data, error } = await db.auth.signUp({
+    email: email,
+    password: password,
+    options: {
+      data: {
+        full_name: nom,
+        phone: telephone
+      }
+    }
+  });
+
+  if (error) {
+    afficher("Erreur : " + error.message);
+    return;
+  }
+
+  afficher(
+    "Compte créé ! Consultez votre boîte e-mail pour confirmer votre adresse avant de vous connecter."
+  );
+}
+
+
+async function connexion() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  if (!email || !password) {
+    afficher("Entrez votre e-mail et votre mot de passe.");
+    return;
+  }
+
+  afficher("Connexion en cours...");
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    afficher("Erreur : " + error.message);
+    return;
+  }
+
+  afficher("Connexion réussie ! Bienvenue dans MBANGA CITY.");
+
+  setTimeout(() => {
+    window.location.href = "admin.html";
+  }, 1000);
+}
+
+async function deconnexion() {
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    afficher("Erreur : " + error.message);
+    return;
+  }
+
+  afficher("Vous êtes déconnecté.");
+}
+</script>
+
+</body>  
+</html>  
