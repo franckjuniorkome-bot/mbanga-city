@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#126B45">
+<title>Messages - MBANGA CITY</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f2f6f3;
+  color: #18352a;
+}
+header {
+  background: #075c39;
+  color: white;
+  padding: 22px 15px;
+  text-align: center;
+}
+header a {
+  color: white;
+}
+main {
+  max-width: 650px;
+  margin: 20px auto;
+  padding: 15px;
+}
+.message {
+  background: white;
+  padding: 18px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+  box-shadow: 0 2px 7px #0001;
+}
+.message h3 {
+  color: #087443;
+}
+.date {
+  color: #68766e;
+  font-size: 12px;
+}
+#etat {
+  text-align: center;
+  padding: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>📢 MBANGA CITY</h2>
+<p>Informations et messages officiels</p>
+<a href="index.html">← Retour à l'accueil</a>
+</header>
+
+<main>
+<h2>Messages aux habitants</h2>
+<div id="etat">Chargement des messages...</div>
+<div id="listeMessages"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://awmvngmidilojlssgmvy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_774jVOzIATTbUVjwK6h-Lg_-8nnv9zv";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function chargerMessages() {
+  const etat = document.getElementById("etat");
+  const liste = document.getElementById("listeMessages");
+
+  const { data, error } = await db
+    .from("messages_citoyens")
+    .select("titre, contenu, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    etat.textContent = "Erreur de chargement : " + error.message;
+    return;
+  }
+
+  liste.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    etat.textContent = "Aucun message publié pour le moment.";
+    return;
+  }
+
+  etat.textContent = data.length + " message(s) publié(s).";
+
+  data.forEach(message => {
+    const carte = document.createElement("article");
+    carte.className = "message";
+
+    const titre = document.createElement("h3");
+    titre.textContent = message.titre;
+
+    const contenu = document.createElement("p");
+    contenu.textContent = message.contenu;
+
+    const date = document.createElement("p");
+    date.className = "date";
+    date.textContent = new Date(
+      message.created_at
+    ).toLocaleString("fr-FR");
+
+    carte.append(titre, contenu, date);
+    liste.appendChild(carte);
+  });
+}
+
+chargerMessages();
+</script>
+
+</body>
+</html>
