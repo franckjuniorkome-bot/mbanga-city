@@ -1,217 +1,299 @@
+<!DOCTYPE html>  <html lang="fr">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<meta name="theme-color" content="#126B45">  
+<title>Mes notifications - MBANGA CITY</title>  <style>  
+body {  
+  font-family: Arial, sans-serif;  
+  background: #f2f6f3;  
+  margin: 0;  
+  color: #222;  
+}  
+header {  
+  background: #126B45;  
+  color: white;  
+  padding: 22px 15px;  
+  text-align: center;  
+}  
+main {  
+  max-width: 550px;  
+  margin: 20px auto;  
+  padding: 15px;  
+}  
+.card {  
+  background: white;  
+  padding: 20px;  
+  border-radius: 12px;  
+  box-shadow: 0 2px 8px #0001;  
+}  
+.option {  
+  display: flex;  
+  align-items: center;  
+  gap: 12px;  
+  padding: 15px 5px;  
+  border-bottom: 1px solid #eee;  
+}  
+.option input {  
+  width: 21px;  
+  height: 21px;  
+  accent-color: #126B45;  
+}  
+button {  
+  width: 100%;  
+  padding: 14px;  
+  background: #126B45;  
+  color: white;  
+  border: none;  
+  border-radius: 8px;  
+  font-size: 16px;  
+  margin-top: 15px;  
+}  
+button:disabled {  
+  opacity: .6;  
+}  
+.back {  
+  display: block;  
+  text-align: center;  
+  margin-top: 18px;  
+  color: #126B45;  
+}  
+#message {  
+  margin-top: 15px;  
+  text-align: center;  
+  line-height: 1.5;  
+  overflow-wrap: anywhere;  
+}  
+</style>  </head>  <body>  <header>  
+  <h2>MBANGA CITY</h2>  
+  <p>Mes préférences de notifications</p>  
+</header>  <main>  
+<div class="card">  <h3>Choisissez les informations à recevoir</h3>  
+<p>Activez les catégories qui vous intéressent.</p>  <div class="option">  
+<input type="checkbox" id="signalements" checked>  
+<label for="signalements">Suivi de mes signalements</label>  
+</div>  <div class="option">  
+<input type="checkbox" id="annonces" checked>  
+<label for="annonces">Annonces et actualités</label>  
+</div>  <div class="option">  
+<input type="checkbox" id="evenements" checked>  
+<label for="evenements">Événements à Mbanga</label>  
+</div>  <div class="option">  
+<input type="checkbox" id="mairie" checked>  
+<label for="mairie">Informations de la Mairie</label>  
+</div>  <div class="option">  
+<input type="checkbox" id="sous_prefecture" checked>  
+<label for="sous_prefecture">Informations de la Sous-préfecture</label>  
+</div>  <div class="option">  
+<input type="checkbox" id="commerces" checked>  
+<label for="commerces">Produits et offres des commerçants</label>  
+</div>  <button id="saveButton" onclick="enregistrerPreferences()">  
+Enregistrer mes préférences  
+</button>  <hr style="margin-top:22px;border:0;border-top:1px solid #eee">  <h3>🔔 Notifications sur mon téléphone</h3>  
+<p>  
+Activez les notifications pour recevoir les informations  
+importantes de MBANGA CITY, même lorsque le site n'est pas ouvert.  
+</p>  <button id="pushButton" onclick="activerNotifications()">  
+Activer les notifications sur mon téléphone  
+</button>  <div id="message" role="status" aria-live="polite"></div>  <a class="back" href="index.html">← Retour à l'accueil</a>
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#126B45">
-<title>Mes notifications - MBANGA CITY</title>
-
-<style>
-body {
-  font-family: Arial, sans-serif;
-  background: #f2f6f3;
-  margin: 0;
-  color: #222;
-}
-header {
-  background: #126B45;
-  color: white;
-  padding: 22px 15px;
-  text-align: center;
-}
-main {
-  max-width: 550px;
-  margin: 20px auto;
-  padding: 15px;
-}
-.card {
-  background: white;
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px #0001;
-}
-.option {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 15px 5px;
-  border-bottom: 1px solid #eee;
-}
-.option input {
-  width: 21px;
-  height: 21px;
-  accent-color: #126B45;
-}
-button {
-  width: 100%;
-  padding: 14px;
-  background: #126B45;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 16px;
-  margin-top: 20px;
-}
-.back {
-  display: block;
-  text-align: center;
-  margin-top: 18px;
-  color: #126B45;
-}
-#message {
-  margin-top: 15px;
-  text-align: center;
-}
-</style>
-</head>
-
-<body>
-
-<header>
-  <h2>MBANGA CITY</h2>
-  <p>Mes préférences de notifications</p>
-</header>
-
-<main>
-<div class="card">
-
-<h3>Choisissez les informations à recevoir</h3>
-<p>Activez les catégories qui vous intéressent.</p>
-
-<div class="option">
-<input type="checkbox" id="signalements" checked>
-<label for="signalements">Suivi de mes signalements</label>
-</div>
-
-<div class="option">
-<input type="checkbox" id="annonces" checked>
-<label for="annonces">Annonces et actualités</label>
-</div>
-
-<div class="option">
-<input type="checkbox" id="evenements" checked>
-<label for="evenements">Événements à Mbanga</label>
-</div>
-
-<div class="option">
-<input type="checkbox" id="mairie" checked>
-<label for="mairie">Informations de la Mairie</label>
-</div>
-
-<div class="option">
-<input type="checkbox" id="sous_prefecture" checked>
-<label for="sous_prefecture">Informations de la Sous-préfecture</label>
-</div>
-
-<div class="option">
-<input type="checkbox" id="commerces" checked>
-<label for="commerces">Produits et offres des commerçants</label>
-</div>
-
-<button onclick="enregistrerPreferences()">
-Enregistrer mes préférences
-</button>
-
-<div id="message"></div>
-
-<a class="back" href="index.html">← Retour à l'accueil</a>
-
-</div>
-</main>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-const SUPABASE_URL = "https://awmvngmidilojlssgmvy.supabase.co";
-const SUPABASE_KEY = "sb_publishable_774jVOzIATTbUVjwK6h-Lg_-8nnv9zv";
-
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-const categories = [
-  "signalements",
-  "annonces",
-  "evenements",
-  "mairie",
-  "sous_prefecture",
-  "commerces"
-];
-
-let utilisateur = null;
-
-async function initialiser() {
-  const { data, error } = await db.auth.getUser();
-
-  if (error || !data.user) {
-    document.getElementById("message").textContent =
-      "Veuillez vous connecter pour accéder à vos préférences.";
-
-    setTimeout(() => {
-      window.location.href = "auth.html";
-    }, 2000);
-    return;
-  }
-
-  utilisateur = data.user;
-
-  const { data: preferences, error: erreur } = await db
-    .from("preferences_notifications")
-    .select("*")
-    .eq("user_id", utilisateur.id)
-    .maybeSingle();
-
-  if (erreur) {
-    document.getElementById("message").textContent =
-      "Erreur de chargement : " + erreur.message;
-    return;
-  }
-
-  if (preferences) {
-    categories.forEach(categorie => {
-      document.getElementById(categorie).checked =
-        preferences[categorie];
-    });
-  }
-}
-
-async function enregistrerPreferences() {
-  if (!utilisateur) return;
-
-  const bouton = document.querySelector("button");
-  const message = document.getElementById("message");
-
-  bouton.disabled = true;
-  message.textContent = "Enregistrement en cours...";
-
-  const preferences = {
-    user_id: utilisateur.id,
-    updated_at: new Date().toISOString()
-  };
-
-  categories.forEach(categorie => {
-    preferences[categorie] =
-      document.getElementById(categorie).checked;
-  });
-
-  const { error } = await db
-    .from("preferences_notifications")
-    .upsert(preferences, { onConflict: "user_id" });
-
-  bouton.disabled = false;
-
-  if (error) {
-    message.textContent = "Erreur : " + error.message;
-  } else {
-    message.textContent =
-      "Vos préférences ont été enregistrées avec succès !";
-  }
-}
-
-initialiser();
-</script>
-
-</body>
+</div>  
+</main>  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  <script>  
+const SUPABASE_URL = "https://awmvngmidilojlssgmvy.supabase.co";  
+const SUPABASE_KEY = "sb_publishable_774jVOzIATTbUVjwK6h-Lg_-8nnv9zv";  
+  
+// Clé publique VAPID  
+const VAPID_PUBLIC_KEY =  
+"BLTFTtIW_BYRFBTNS-MsW_ktOffbgHzwujoj3XmrlGyZQoi6Fu9o0T8ohMFx3BKluECi098QQhG3rBp7ThQi2XY";  
+  
+const db = window.supabase.createClient(  
+  SUPABASE_URL,  
+  SUPABASE_KEY  
+);  
+  
+const categories = [  
+  "signalements",  
+  "annonces",  
+  "evenements",  
+  "mairie",  
+  "sous_prefecture",  
+  "commerces"  
+];  
+  
+let utilisateur = null;  
+  
+const message = document.getElementById("message");  
+  
+function afficherMessage(texte) {  
+  message.textContent = texte;  
+}  
+  
+function convertirCleVapid(cle) {  
+  const padding = "=".repeat((4 - cle.length % 4) % 4);  
+  const base64 = (cle + padding)  
+    .replace(/-/g, "+")  
+    .replace(/_/g, "/");  
+  
+  const raw = atob(base64);  
+  return Uint8Array.from(raw, caractere =>  
+    caractere.charCodeAt(0)  
+  );  
+}  
+  
+async function initialiser() {  
+  const { data, error } = await db.auth.getUser();  
+  
+  if (error || !data.user) {  
+    afficherMessage("Veuillez vous connecter pour accéder à vos préférences.");  
+  
+    setTimeout(() => {  
+      window.location.href = "auth.html";  
+    }, 2000);  
+    return;  
+  }  
+  
+  utilisateur = data.user;  
+  
+  const { data: preferences, error: erreur } = await db  
+    .from("preferences_notifications")  
+    .select("*")  
+    .eq("user_id", utilisateur.id)  
+    .maybeSingle();  
+  
+  if (erreur) {  
+    afficherMessage("Erreur de chargement : " + erreur.message);  
+    return;  
+  }  
+  
+  if (preferences) {  
+    categories.forEach(categorie => {  
+      document.getElementById(categorie).checked =  
+        preferences[categorie] ?? true;  
+    });  
+  }  
+  
+  if ("serviceWorker" in navigator) {  
+    try {  
+      await navigator.serviceWorker.register("./sw.js");  
+    } catch (e) {  
+      console.error("Service worker :", e);  
+    }  
+  }  
+  
+  if ("Notification" in window &&  
+      Notification.permission === "granted") {  
+    document.getElementById("pushButton").textContent =  
+      "Notifications autorisées - vérifier l'abonnement";  
+  }  
+}  
+  
+async function enregistrerPreferences() {  
+  if (!utilisateur) {  
+    afficherMessage("Connectez-vous d'abord.");  
+    return;  
+  }  
+  
+  const bouton = document.getElementById("saveButton");  
+  bouton.disabled = true;  
+  afficherMessage("Enregistrement en cours...");  
+  
+  const preferences = {  
+    user_id: utilisateur.id,  
+    updated_at: new Date().toISOString()  
+  };  
+  
+  categories.forEach(categorie => {  
+    preferences[categorie] =  
+      document.getElementById(categorie).checked;  
+  });  
+  
+  const { error } = await db  
+    .from("preferences_notifications")  
+    .upsert(preferences, { onConflict: "user_id" });  
+  
+  bouton.disabled = false;  
+  
+  if (error) {  
+    afficherMessage("Erreur : " + error.message);  
+  } else {  
+    afficherMessage("Vos préférences ont été enregistrées avec succès !");  
+  }  
+}  
+  
+async function activerNotifications() {  
+  const bouton = document.getElementById("pushButton");  
+  
+  if (!utilisateur) {  
+    afficherMessage("Veuillez vous connecter.");  
+    return;  
+  }  
+  
+  if (!("serviceWorker" in navigator) ||  
+      !("PushManager" in window) ||  
+      !("Notification" in window)) {  
+    afficherMessage(  
+      "Ce navigateur ne prend pas en charge les notifications push."  
+    );  
+    return;  
+  }  
+  
+  bouton.disabled = true;  
+  afficherMessage("Activation des notifications en cours...");  
+  
+  try {  
+    const permission = await Notification.requestPermission();  
+  
+    if (permission !== "granted") {  
+      throw new Error("Autorisation des notifications refusée.");  
+    }  
+  
+    const registration = await navigator.serviceWorker.ready;  
+  
+    let abonnement = await registration.pushManager.getSubscription();  
+  
+    if (!abonnement) {  
+      abonnement = await registration.pushManager.subscribe({  
+        userVisibleOnly: true,  
+        applicationServerKey: convertirCleVapid(VAPID_PUBLIC_KEY)  
+      });  
+    }  
+  
+    const donnees = abonnement.toJSON();  
+  
+    if (!donnees.endpoint ||  
+        !donnees.keys ||  
+        !donnees.keys.p256dh ||  
+        !donnees.keys.auth) {  
+      throw new Error("Les informations de l'abonnement sont incomplètes.");  
+    }  
+  
+    const { error } = await db  
+      .from("push_subscriptions")  
+      .upsert({  
+        user_id: utilisateur.id,  
+        endpoint: donnees.endpoint,  
+        p256dh: donnees.keys.p256dh,  
+        auth: donnees.keys.auth  
+      }, {  
+        onConflict: "endpoint"  
+      });  
+  
+    if (error) throw error;  
+  
+    afficherMessage(  
+      "Notifications activées ! Votre téléphone est enregistré dans MBANGA CITY."  
+    );  
+  
+    bouton.textContent = "Notifications activées";  
+  
+  } catch (erreur) {  
+    console.error(erreur);  
+    afficherMessage("Erreur : " + erreur.message);  
+  } finally {  
+    bouton.disabled = false;  
+  }  
+}  
+  
+initialiser();  
+</script>  </body>  
 </html>
