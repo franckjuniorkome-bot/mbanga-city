@@ -1,3 +1,4 @@
+
 name: Deploy MBANGA CITY Notifications
 
 on:
@@ -22,7 +23,7 @@ jobs:
         with:
           version: latest
 
-      -       - name: Déployer la fonction
+      - name: Déployer la fonction
         run: |
           supabase functions deploy envoyer-notifications \
             --project-ref "$SUPABASE_PROJECT_REF" \
