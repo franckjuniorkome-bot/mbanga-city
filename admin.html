@@ -15,12 +15,28 @@ header h1{margin:0 0 8px}
 header a{color:white}
 main{padding:16px;max-width:850px;margin:auto}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.stat,.request,.empty,.user{background:white;padding:15px;border-radius:10px;margin-bottom:12px;box-shadow:0 2px 6px #00000010}
+.stat,.request,.empty,.user,.card{
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  margin-bottom:12px;
+  box-shadow:0 2px 6px #00000010
+}
 .stat strong{display:block;font-size:25px;color:#087443}
 .request h3,.user h3{color:#087443;margin-top:0}
 .request p,.user p{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
 .status{font-weight:bold;font-size:13px}
-button{border:0;padding:11px;border-radius:7px;margin:4px 3px 4px 0;color:white;font-weight:bold}
+button{
+  border:0;
+  padding:11px;
+  border-radius:7px;
+  margin:4px 3px 4px 0;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  background:#087443
+}
+button:disabled{opacity:.6;cursor:not-allowed}
 .approve{background:#087443}
 .reject{background:#bd3737}
 .logout{background:#444}
@@ -28,10 +44,21 @@ button{border:0;padding:11px;border-radius:7px;margin:4px 3px 4px 0;color:white;
 small{color:#65756b}
 .section{margin-top:28px}
 .user-count{font-weight:bold;color:#087443}
+input,textarea{
+  width:100%;
+  padding:11px;
+  margin:7px 0 14px;
+  border:1px solid #ccc;
+  border-radius:7px;
+  font-family:Arial,sans-serif
+}
+textarea{resize:vertical}
+hr{border:0;border-top:1px solid #ddd;margin:20px 0}
 </style>
 </head>
 
 <body>
+
 <header>
 <h1>MBANGA CITY</h1>
 <p>Centre de pilotage administratif</p>
@@ -39,17 +66,35 @@ small{color:#65756b}
 </header>
 
 <main>
+
 <h2>Tableau de bord</h2>
+
 <div id="message">Vérification de votre compte...</div>
+
 <button id="logout" class="logout" hidden>Déconnexion</button>
 
 <section id="dashboard" hidden>
 
 <div class="stats">
-<div class="stat"><strong id="total">0</strong>Demandes reçues</div>
-<div class="stat"><strong id="pending">0</strong>En attente</div>
-<div class="stat"><strong id="approved">0</strong>Acceptées</div>
-<div class="stat"><strong id="rejected">0</strong>Refusées</div>
+  <div class="stat">
+    <strong id="total">0</strong>
+    Demandes reçues
+  </div>
+
+  <div class="stat">
+    <strong id="pending">0</strong>
+    En attente
+  </div>
+
+  <div class="stat">
+    <strong id="approved">0</strong>
+    Acceptées
+  </div>
+
+  <div class="stat">
+    <strong id="rejected">0</strong>
+    Refusées
+  </div>
 </div>
 
 <section class="section">
@@ -60,13 +105,22 @@ small{color:#65756b}
 
 <section class="section">
 <h2>Gestion des utilisateurs</h2>
+
 <p>Comptes enregistrés sur MBANGA CITY :</p>
-<p class="user-count">Utilisateurs : <span id="userTotal">0</span></p>
-<button id="refreshUsers" class="approve">Actualiser les utilisateurs</button>
+
+<p class="user-count">
+Utilisateurs : <span id="userTotal">0</span>
+</p>
+
+<button id="refreshUsers" class="approve">
+Actualiser les utilisateurs
+</button>
+
 <div id="users">Chargement des utilisateurs...</div>
 </section>
 
 <section class="section">
+
 <h2>Gestion des signalements</h2>
 
 <div class="stats">
@@ -74,59 +128,90 @@ small{color:#65756b}
     <strong id="signalTotal">0</strong>
     Signalements reçus
   </div>
+
   <div class="stat">
     <strong id="signalPending">0</strong>
     En attente
   </div>
+
   <div class="stat">
     <strong id="signalProgress">0</strong>
     En cours
   </div>
+
   <div class="stat">
     <strong id="signalResolved">0</strong>
     Résolus
   </div>
 </div>
+
 <section class="card">
-  <h2>📢 Message aux habitants</h2>
 
-  <p>Publier un message destiné à tous les habitants de MBANGA CITY.</p>
+<h2>📢 Message aux habitants</h2>
 
-  <label for="titreMessage">Titre du message</label>
-  <input
-    type="text"
-    id="titreMessage"
-    placeholder="Exemple : Information importante"
-  >
+<p>Publier un message destiné à tous les habitants de MBANGA CITY.</p>
 
-  <label for="contenuMessage">Contenu du message</label>
-  <textarea
-    id="contenuMessage"
-    rows="5"
-    placeholder="Écrivez votre message ici..."
-  ></textarea>
+<label for="titreMessage">Titre du message</label>
 
-  <button type="button" id="envoyerMessage">
-    Publier le message
-  </button>
+<input
+  type="text"
+  id="titreMessage"
+  placeholder="Exemple : Information importante"
+>
 
-  <p id="resultatMessage"></p>
+<label for="contenuMessage">Contenu du message</label>
+
+<textarea
+  id="contenuMessage"
+  rows="5"
+  placeholder="Écrivez votre message ici..."
+></textarea>
+
+<button type="button" id="envoyerMessage">
+Publier le message
+</button>
+
+<p id="resultatMessage"></p>
+
+<hr>
+
+<h3>🔔 Test des notifications push</h3>
+
+<p>
+Tester la réception d'une notification uniquement sur le téléphone
+de l'administrateur connecté.
+</p>
+
+<button
+  type="button"
+  class="approve"
+  onclick="testerNotificationAdmin()"
+>
+Envoyer une notification test
+</button>
+
 </section>
+
 <button id="refreshSignals" class="approve">
 Actualiser les signalements
 </button>
 
 <div id="signals">Chargement des signalements...</div>
+
 </section>
 
 </section>
 </main>
 
 <script>
+
 const SUPABASE_URL="https://awmvngmidilojlssgmvy.supabase.co";
 const SUPABASE_KEY="sb_publishable_774jVOzIATTbUVjwK6h-Lg_-8nnv9zv";
 
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db=window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 const message=document.getElementById("message");
 const dashboard=document.getElementById("dashboard");
@@ -137,7 +222,10 @@ function afficherMessage(texte){
   message.textContent=texte;
 }
 
+// VERIFICATION ADMINISTRATEUR
+
 async function verifierAdmin(){
+
   const {data:{session},error}=await db.auth.getSession();
 
   if(error || !session){
@@ -157,6 +245,7 @@ async function verifierAdmin(){
   }
 
   afficherMessage("Bienvenue dans le centre de pilotage.");
+
   dashboard.hidden=false;
   document.getElementById("logout").hidden=false;
 
@@ -164,7 +253,10 @@ async function verifierAdmin(){
   await chargerUtilisateurs();
 }
 
+// GESTION DES DEMANDES DE COMMERCE
+
 async function chargerDemandes(){
+
   container.textContent="Chargement des demandes...";
 
   const {data,error}=await db
@@ -180,9 +272,15 @@ async function chargerDemandes(){
   const demandes=data||[];
 
   document.getElementById("total").textContent=demandes.length;
-  document.getElementById("pending").textContent=demandes.filter(d=>d.statut==="en_attente").length;
-  document.getElementById("approved").textContent=demandes.filter(d=>d.statut==="acceptee").length;
-  document.getElementById("rejected").textContent=demandes.filter(d=>d.statut==="refusee").length;
+
+  document.getElementById("pending").textContent=
+    demandes.filter(d=>d.statut==="en_attente").length;
+
+  document.getElementById("approved").textContent=
+    demandes.filter(d=>d.statut==="acceptee").length;
+
+  document.getElementById("rejected").textContent=
+    demandes.filter(d=>d.statut==="refusee").length;
 
   container.innerHTML="";
 
@@ -192,6 +290,7 @@ async function chargerDemandes(){
   }
 
   demandes.forEach(d=>{
+
     const card=document.createElement("article");
     card.className="request";
 
@@ -199,12 +298,14 @@ async function chargerDemandes(){
     title.textContent=d.nom_commerce;
 
     const details=document.createElement("p");
+
     details.textContent=
       "Responsable : "+d.nom_responsable+
       "\nTéléphone : "+d.telephone+
       "\nCatégorie : "+d.categorie+
       "\nQuartier : "+d.quartier+
       "\nDescription : "+(d.description||"Non précisée");
+
     details.style.whiteSpace="pre-line";
 
     const status=document.createElement("p");
@@ -212,11 +313,13 @@ async function chargerDemandes(){
     status.textContent="Statut : "+d.statut;
 
     const date=document.createElement("small");
-    date.textContent="Date : "+new Date(d.date_demande).toLocaleString("fr-FR");
+    date.textContent="Date : "+
+      new Date(d.date_demande).toLocaleString("fr-FR");
 
     card.append(title,details,status,date);
 
     if(d.statut==="en_attente"){
+
       const accept=document.createElement("button");
       accept.className="approve";
       accept.textContent="Accepter et publier";
@@ -235,6 +338,7 @@ async function chargerDemandes(){
 }
 
 async function traiterDemande(id,decision){
+
   const confirmation=decision==="acceptee"
     ?"Confirmer la publication de ce commerce ?"
     :"Confirmer le refus de cette demande ?";
@@ -260,7 +364,10 @@ async function traiterDemande(id,decision){
   await chargerDemandes();
 }
 
+// GESTION DES UTILISATEURS
+
 async function chargerUtilisateurs(){
+
   usersContainer.textContent="Chargement des utilisateurs...";
 
   const {data,error}=await db
@@ -275,7 +382,9 @@ async function chargerUtilisateurs(){
 
   const utilisateurs=data||[];
 
-  document.getElementById("userTotal").textContent=utilisateurs.length;
+  document.getElementById("userTotal").textContent=
+    utilisateurs.length;
+
   usersContainer.innerHTML="";
 
   if(utilisateurs.length===0){
@@ -284,6 +393,7 @@ async function chargerUtilisateurs(){
   }
 
   utilisateurs.forEach(u=>{
+
     const card=document.createElement("article");
     card.className="user";
 
@@ -291,17 +401,22 @@ async function chargerUtilisateurs(){
     nom.textContent=u.full_name||"Nom non renseigné";
 
     const telephone=document.createElement("p");
-    telephone.textContent="Téléphone : "+(u.phone||"Non renseigné");
+    telephone.textContent=
+      "Téléphone : "+(u.phone||"Non renseigné");
 
     const role=document.createElement("p");
+
     const roles={
       resident:"Résident",
       merchant:"Commerçant",
       admin:"Administrateur"
     };
-    role.textContent="Profil : "+(roles[u.role]||u.role||"Non défini");
+
+    role.textContent=
+      "Profil : "+(roles[u.role]||u.role||"Non défini");
 
     const date=document.createElement("small");
+
     date.textContent="Inscription : "+
       (u.created_at
         ?new Date(u.created_at).toLocaleDateString("fr-FR")
@@ -312,16 +427,27 @@ async function chargerUtilisateurs(){
   });
 }
 
-document.getElementById("refresh").addEventListener("click",chargerDemandes);
-document.getElementById("refreshUsers").addEventListener("click",chargerUtilisateurs);
+// BOUTONS ACTUALISATION ET DECONNEXION
 
-document.getElementById("logout").addEventListener("click",async()=>{
-  await db.auth.signOut();
-  window.location.href="auth.html";
-});
+document.getElementById("refresh")
+  .addEventListener("click",chargerDemandes);
+
+document.getElementById("refreshUsers")
+  .addEventListener("click",chargerUtilisateurs);
+
+document.getElementById("logout")
+  .addEventListener("click",async()=>{
+
+    await db.auth.signOut();
+    window.location.href="auth.html";
+  });
+
+// GESTION DES SIGNALEMENTS
 
 async function chargerSignalements(){
+
   const zone=document.getElementById("signals");
+
   zone.textContent="Chargement des signalements...";
 
   const {data,error}=await db
@@ -336,11 +462,15 @@ async function chargerSignalements(){
 
   const liste=data||[];
 
-  document.getElementById("signalTotal").textContent=liste.length;
+  document.getElementById("signalTotal").textContent=
+    liste.length;
+
   document.getElementById("signalPending").textContent=
     liste.filter(s=>s.statut==="en_attente").length;
+
   document.getElementById("signalProgress").textContent=
     liste.filter(s=>s.statut==="en_cours").length;
+
   document.getElementById("signalResolved").textContent=
     liste.filter(s=>s.statut==="resolu").length;
 
@@ -352,6 +482,7 @@ async function chargerSignalements(){
   }
 
   liste.forEach(s=>{
+
     const card=document.createElement("article");
     card.className="request";
 
@@ -359,11 +490,13 @@ async function chargerSignalements(){
     titre.textContent=s.categorie;
 
     const details=document.createElement("p");
+
     details.textContent=
       "Habitant : "+s.nom_signaleur+
       "\nTéléphone : "+(s.telephone||"Non renseigné")+
       "\nQuartier : "+s.quartier+
       "\nDescription : "+s.description;
+
     details.style.whiteSpace="pre-line";
 
     const statut=document.createElement("p");
@@ -371,12 +504,14 @@ async function chargerSignalements(){
     statut.textContent="Statut : "+s.statut;
 
     const date=document.createElement("small");
+
     date.textContent="Date : "+
       new Date(s.date_signalement).toLocaleString("fr-FR");
 
     card.append(titre,details,statut,date);
 
     const choix=document.createElement("select");
+
     choix.style.width="100%";
     choix.style.padding="10px";
     choix.style.marginTop="12px";
@@ -389,6 +524,7 @@ async function chargerSignalements(){
     ];
 
     options.forEach(([valeur,libelle])=>{
+
       const option=document.createElement("option");
       option.value=valeur;
       option.textContent=libelle;
@@ -400,6 +536,7 @@ async function chargerSignalements(){
     const bouton=document.createElement("button");
     bouton.className="approve";
     bouton.textContent="Enregistrer le statut";
+
     bouton.onclick=()=>modifierSignalement(s.id,choix.value);
 
     card.append(choix,bouton);
@@ -408,6 +545,7 @@ async function chargerSignalements(){
 }
 
 async function modifierSignalement(id,statut){
+
   if(!confirm("Confirmer ce changement de statut ?"))return;
 
   afficherMessage("Modification en cours...");
@@ -427,57 +565,129 @@ async function modifierSignalement(id,statut){
   await chargerSignalements();
 }
 
-
 document.getElementById("refreshSignals")
   .addEventListener("click",chargerSignalements);
 
-verifierAdmin().then(()=>{
-  if(!dashboard.hidden) chargerSignalements();
-});// ENVOI DES MESSAGES AUX HABITANTS
+// PUBLICATION DES MESSAGES AUX HABITANTS
 
 document.getElementById("envoyerMessage")
-  .addEventListener("click", async () => {
+  .addEventListener("click",async()=>{
 
-    const titre = document.getElementById("titreMessage").value.trim();
-    const contenu = document.getElementById("contenuMessage").value.trim();
-    const resultat = document.getElementById("resultatMessage");
-    const bouton = document.getElementById("envoyerMessage");
+    const titre=document.getElementById("titreMessage").value.trim();
+    const contenu=document.getElementById("contenuMessage").value.trim();
 
-    if (!titre || !contenu) {
-      resultat.textContent = "Veuillez remplir le titre et le contenu.";
+    const resultat=document.getElementById("resultatMessage");
+    const bouton=document.getElementById("envoyerMessage");
+
+    if(!titre || !contenu){
+      resultat.textContent="Veuillez remplir le titre et le contenu.";
       return;
     }
 
-    bouton.disabled = true;
-    resultat.textContent = "Enregistrement en cours...";
+    bouton.disabled=true;
+    resultat.textContent="Enregistrement en cours...";
 
-    const { data: utilisateurData } = await db.auth.getUser();
+    const {data:utilisateurData}=await db.auth.getUser();
 
-    if (!utilisateurData.user) {
-      resultat.textContent = "Vous devez être connecté.";
-      bouton.disabled = false;
+    if(!utilisateurData.user){
+      resultat.textContent="Vous devez être connecté.";
+      bouton.disabled=false;
       return;
     }
 
-    const { error } = await db
+    const {error}=await db
       .from("messages_citoyens")
       .insert({
-        titre: titre,
-        contenu: contenu,
-        admin_id: utilisateurData.user.id
+        titre:titre,
+        contenu:contenu,
+        admin_id:utilisateurData.user.id
       });
 
-    bouton.disabled = false;
+    bouton.disabled=false;
 
-    if (error) {
-      resultat.textContent = "Erreur : " + error.message;
-    } else {
-      resultat.textContent = "Message enregistré avec succès !";
-      document.getElementById("titreMessage").value = "";
-      document.getElementById("contenuMessage").value = "";
+    if(error){
+
+      resultat.textContent="Erreur : "+error.message;
+
+    }else{
+
+      resultat.textContent="Message enregistré avec succès !";
+
+      document.getElementById("titreMessage").value="";
+      document.getElementById("contenuMessage").value="";
     }
   });
 
+// TEST DES NOTIFICATIONS PUSH
+// Cette fonction ne permet que le mode test.
+// La fonction Edge cible les abonnements du compte admin connecté.
+
+async function testerNotificationAdmin(){
+
+  const bouton=document.querySelector(
+    'button[onclick="testerNotificationAdmin()"]'
+  );
+
+  if(bouton){
+    bouton.disabled=true;
+    bouton.textContent="Envoi du test...";
+  }
+
+  try{
+
+    const {data:{session},error:sessionError}=
+      await db.auth.getSession();
+
+    if(sessionError || !session){
+      alert("Veuillez vous reconnecter à MBANGA CITY.");
+      return;
+    }
+
+    const {data,error}=await db.functions.invoke(
+      "envoyer-notifications",
+      {
+        body:{
+          mode:"test",
+          titre:"MBANGA CITY",
+          contenu:"Félicitations ! Les notifications fonctionnent sur votre téléphone."
+        }
+      }
+    );
+
+    if(error){
+      alert("Erreur lors du test : "+error.message);
+      return;
+    }
+
+    alert(JSON.stringify(data,null,2));
+
+  }catch(error){
+
+    alert(
+      "Erreur : "+
+      (error instanceof Error?error.message:"Erreur inconnue.")
+    );
+
+  }finally{
+
+    if(bouton){
+      bouton.disabled=false;
+      bouton.textContent="Envoyer une notification test";
+    }
+  }
+}
+
+// CHARGEMENT DU TABLEAU DE BORD
+
+verifierAdmin().then(()=>{
+
+  if(!dashboard.hidden){
+    chargerSignalements();
+  }
+
+});
+
 </script>
+
 </body>
 </html>
